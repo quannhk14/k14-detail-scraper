@@ -1,0 +1,1118 @@
+// ============================================================
+// K14 News Detail Content Reorder – app.scss
+// BEM-styled, premium Dribbble aesthetic
+// Font: IBM Plex Sans (variable, local) + JetBrains Mono
+// Design reference: Figma node 1:2 & 10:131
+// ============================================================
+
+
+
+// ------------------------------------------------------------
+// 3. LAYOUT
+// ------------------------------------------------------------
+.app {
+    font-family: $font-body;
+    background-color: $color-bg;
+    color: $color-text-body;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.layout {
+    display: flex;
+    align-items: stretch;
+    height: 100vh;
+    overflow: hidden;
+}
+
+// ------------------------------------------------------------
+// 4. SIDEBAR
+// ------------------------------------------------------------
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    width: $sidebar-width;
+    min-width: $sidebar-width;
+    height: 100%;
+    padding: 40px 30px;
+    box-sizing: border-box;
+    background-color: $color-sidebar-bg;
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 3px 0 5px 0px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+
+    &__new-session {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 50px;
+        padding: 0 20px;
+        background-color: $color-white;
+        border: 1px solid $color-border;
+        border-radius: $radius-card;
+        box-shadow: $shadow-new-session;
+        cursor: pointer;
+        transition: box-shadow $transition-fast, transform $transition-fast;
+        flex-shrink: 0;
+
+        &:hover {
+            box-shadow: 0px 3px 0px rgba(0, 0, 0, 0.12);
+            transform: translateY(2px);
+        }
+
+        &:active {
+            box-shadow: none;
+            transform: translateY(5px);
+        }
+
+        span {
+            @include font-semibold;
+            font-size: 16px;
+            color: $color-text-body;
+        }
+    }
+
+    &__new-session-icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+    }
+
+    &__recent {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    &__recent-label {
+        @include font-regular;
+        font-size: 15px;
+        color: $color-text-muted;
+        flex-shrink: 0;
+    }
+
+    &__recent-divider {
+        height: 1px;
+        background-color: $color-border-light;
+        flex-shrink: 0;
+    }
+
+    &__recent-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        flex: 1;
+        padding-right: 4px;
+
+        // Custom scrollbar
+        &::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 2px;
+        }
+    }
+}
+
+// Recent Item
+.recent-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed $color-border-light;
+    cursor: pointer;
+
+    &:hover .recent-item__title {
+        color: $color-text-primary;
+    }
+
+    &:hover .recent-item__delete {
+        opacity: 1;
+    }
+
+    &__title {
+        @include font-semibold;
+        @include text-truncate;
+        font-size: 15px;
+        color: $color-text-body;
+        flex: 1;
+        min-width: 0;
+        transition: color $transition-fast;
+    }
+
+
+
+    &__delete {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity $transition-fast;
+        border-radius: 4px;
+        cursor: pointer;
+        color: $color-text-muted;
+
+        &:hover {
+            color: $color-error;
+            opacity: 1;
+        }
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    &:hover {
+        .recent-item__delete {
+            opacity: 1;
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// 5. MAIN WINDOW
+// ------------------------------------------------------------
+.main-window {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+
+    // Ambient gradient background
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 70% 60% at 80% 80%, rgba(243, 110, 34, 0.25) 0%, transparent 70%),
+            radial-gradient(ellipse 50% 40% at 20% 20%, rgba(255, 200, 150, 0.18) 0%, transparent 60%),
+            $color-bg;
+        pointer-events: none;
+        z-index: 0;
+    }
+}
+
+// ------------------------------------------------------------
+// 6. WELCOME SCREEN
+// ------------------------------------------------------------
+.welcome-screen {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 10px;
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+        width: 500px;
+    }
+
+    &__tagline {
+        @include font-regular;
+        font-size: 18px;
+        color: $color-text-body;
+        text-align: center;
+    }
+}
+
+// URL Bar
+.url-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 60px;
+    padding: 10px 10px 10px 20px;
+    box-sizing: border-box;
+    background-color: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: $radius-pill;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    transition: box-shadow $transition-normal;
+
+    &:focus-within {
+        box-shadow: 0 4px 32px rgba(243, 110, 34, 0.18);
+        border-color: rgba(243, 110, 34, 0.3);
+    }
+
+    &__input {
+        @include font-regular;
+        flex: 1;
+        min-width: 0;
+        font-size: 16px;
+        color: $color-text-body;
+        background: transparent;
+        border: none;
+        outline: none;
+        caret-color: $color-accent;
+
+        &::placeholder {
+            color: $color-text-muted;
+        }
+    }
+
+    &__submit {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: $color-accent;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color $transition-fast, transform $transition-fast, box-shadow $transition-fast;
+        box-shadow: 0 4px 12px rgba(243, 110, 34, 0.4);
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover {
+            background-color: darken(#f36e22, 8%);
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(243, 110, 34, 0.5);
+        }
+
+        &:active {
+            transform: scale(0.97);
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// 7. LOADING SCREEN
+// ------------------------------------------------------------
+.loading-screen {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    &__spinner {
+        width: 44px;
+        height: 44px;
+    }
+
+    &__text {
+        @include font-regular;
+        font-size: 15px;
+        color: $color-text-muted;
+    }
+}
+
+// SVG Spinner animation
+.spinner-ring {
+    animation: spinner-rotate 1.1s linear infinite;
+    width: 44px;
+    height: 44px;
+
+    &__track {
+        stroke: rgba(0, 0, 0, 0.1);
+    }
+
+    &__fill {
+        stroke: $color-accent;
+        stroke-linecap: round;
+        animation: spinner-dash 1.1s ease-in-out infinite;
+        transform-origin: center;
+    }
+}
+
+@keyframes spinner-rotate {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes spinner-dash {
+    0% {
+        stroke-dashoffset: 100;
+    }
+
+    50% {
+        stroke-dashoffset: 25;
+    }
+
+    100% {
+        stroke-dashoffset: 100;
+    }
+}
+
+// ------------------------------------------------------------
+// 8. ERROR SCREEN
+// ------------------------------------------------------------
+.error-screen {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 400px;
+    text-align: center;
+
+    &__icon {
+        width: 48px;
+        height: 48px;
+        color: $color-error;
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    &__title {
+        @include font-semibold;
+        font-size: 18px;
+        color: $color-text-primary;
+    }
+
+    &__message {
+        @include font-regular;
+        font-size: 14px;
+        color: $color-text-muted;
+        line-height: 1.5;
+    }
+
+    &__retry {
+        @include font-semibold;
+        font-size: 14px;
+        padding: 10px 28px;
+        background-color: $color-accent;
+        color: $color-white;
+        border: none;
+        border-radius: $radius-pill;
+        cursor: pointer;
+        transition: background-color $transition-fast, transform $transition-fast;
+
+        &:hover {
+            background-color: darken(#f36e22, 8%);
+            transform: translateY(-1px);
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// 9. FINDER (Crawled Content Screen)
+// ------------------------------------------------------------
+.finder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+
+    &__content {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        padding: 80px 50px 30px;
+        width: 700px;
+        box-sizing: border-box;
+        align-items: center;
+
+        // Glassmorphism panel
+        background-color: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 3px;
+        }
+    }
+
+    &__title {
+        @include font-semibold;
+        font-size: 24px;
+        line-height: 1.5;
+        color: $color-text-primary;
+        width: 100%;
+        max-width: $finder-width;
+        flex-shrink: 0;
+    }
+
+    &__divider {
+        height: 1px;
+        background-color: $color-border-light;
+        width: 100%;
+        max-width: $finder-width;
+        flex-shrink: 0;
+    }
+}
+
+// ------------------------------------------------------------
+// 10. ACTION BAR (Sticky top)
+// ------------------------------------------------------------
+.action-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    height: $action-bar-height;
+    background-color: $color-white;
+    border-bottom: 1px solid $color-border-light;
+    box-shadow: $shadow-action-bar;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: $finder-width;
+        max-width: 100%;
+        padding: 0 10px;
+    }
+
+    &__group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__btn {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 30px;
+        padding: 0 16px;
+        border: 1px solid $color-border;
+        border-radius: $radius-pill;
+        background-color: $color-white;
+        cursor: pointer;
+        transition: opacity $transition-fast, background-color $transition-fast, color $transition-fast;
+
+        span {
+            @include font-semibold;
+            font-size: 14px;
+            color: $color-text-body;
+        }
+
+        svg {
+            width: 14px;
+            height: 14px;
+            color: $color-text-body;
+            flex-shrink: 0;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        &:not(:disabled):hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        // Save button (orange accent when enabled)
+        &--save {
+            &:not(:disabled) {
+                background-color: $color-accent;
+                border-color: $color-accent;
+
+                span,
+                svg {
+                    color: $color-white;
+                }
+
+                &:hover {
+                    background-color: darken(#f36e22, 8%);
+                }
+            }
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// 11. BLOCK LIST (Sortable Items)
+// ------------------------------------------------------------
+.block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: $finder-width;
+    flex-shrink: 0;
+}
+
+// ------------------------------------------------------------
+// 12. SCRAPED ITEM (UI Mask cards)
+// ------------------------------------------------------------
+.scraped-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    background-color: $color-white;
+    border: 1px solid $color-border;
+    border-radius: $radius-card;
+    cursor: grab;
+    user-select: none;
+    transition:
+        box-shadow $transition-fast,
+        transform $transition-fast,
+        border-color $transition-fast;
+
+    &:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    // Paragraph / Heading variant
+    &__text-preview {
+        @include font-regular;
+        font-size: 14px;
+        line-height: 1.5;
+        color: $color-text-body;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Photo / Video variant
+    &__image {
+        width: auto;
+        height: 35px;
+        object-fit: cover;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    // Image label text (for photo blocks)
+    &__media-label {
+        @include font-regular;
+        font-size: 14px;
+        line-height: 1.5;
+        color: $color-text-muted;
+        flex: 1;
+        padding-left: 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Video overlay icon
+    &--video {
+        position: relative;
+        padding: 8px 15px;
+        gap: 10px;
+
+        .scraped-item__image {
+            width: 50px;
+            height: 33px;
+            border-radius: 4px;
+            position: relative;
+        }
+    }
+
+    &__video-icon {
+        width: 20px;
+        height: 20px;
+        color: $color-white;
+        background-color: rgba(0, 0, 0, 0.55);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        svg {
+            width: 12px;
+            height: 12px;
+        }
+    }
+
+    &__video-label {
+        @include font-regular;
+        font-size: 14px;
+        color: $color-text-muted;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    // Heading variant: semibold text
+    &[type="heading"] .scraped-item__text-preview {
+        @include font-semibold;
+    }
+
+    // Highlight (e.g. blockquote-style paragraph)
+    &--highlight {
+        background-color: $color-highlight-bg;
+        border-color: $color-highlight-bdr;
+    }
+
+    // Drag handle icon (shown on left edge)
+    &__drag-handle {
+        width: 16px;
+        height: 16px;
+        color: rgba(0, 0, 0, 0.25);
+        flex-shrink: 0;
+        margin-right: 8px;
+        cursor: grab;
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    // SortableJS dragging ghost state
+    &--dragging {
+        opacity: 0.4;
+        box-shadow: none;
+        transform: none;
+    }
+
+    &--chosen {
+        border-color: $color-accent;
+        box-shadow: 0 8px 24px rgba(243, 110, 34, 0.2);
+        transform: translateY(-2px) scale(1.005);
+        cursor: grabbing;
+    }
+}
+
+// ------------------------------------------------------------
+// 13. SOURCE CODE MODAL
+// ------------------------------------------------------------
+.source-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        animation: fade-in $transition-fast both;
+    }
+
+    &__panel {
+        position: relative;
+        z-index: 1;
+        width: min(700px, calc(100vw - 40px));
+        max-height: calc(100vh - 80px);
+        background-color: $color-white;
+        border-radius: 16px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        animation: slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 24px;
+        border-bottom: 1px solid $color-border-light;
+        flex-shrink: 0;
+    }
+
+    &__title {
+        @include font-semibold;
+        font-size: 16px;
+        color: $color-text-primary;
+    }
+
+    &__close {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 8px;
+        color: $color-text-muted;
+        transition: background-color $transition-fast, color $transition-fast;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &:hover {
+            background-color: rgba(0, 0, 0, 0.06);
+            color: $color-text-primary;
+        }
+    }
+
+    &__body {
+        flex: 1;
+        overflow: auto;
+        padding: 0;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 3px;
+        }
+    }
+
+    &__code {
+        font-family: $font-mono;
+        font-size: 12px;
+        line-height: 1.7;
+        color: $color-text-body;
+        padding: 20px 24px;
+        white-space: pre;
+        tab-size: 2;
+        word-break: break-all;
+        white-space: pre-wrap;
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 16px 24px;
+        border-top: 1px solid $color-border-light;
+        flex-shrink: 0;
+    }
+
+    &__copy-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 20px;
+        background-color: $color-accent;
+        color: $color-white;
+        border: none;
+        border-radius: $radius-pill;
+        cursor: pointer;
+        @include font-semibold;
+        font-size: 14px;
+        transition: background-color $transition-fast;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:hover {
+            background-color: darken(#f36e22, 8%);
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// 14. ANIMATIONS
+// ------------------------------------------------------------
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// Fade-in for block list items
+@keyframes item-appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.block-list .scraped-item {
+    animation: item-appear 0.3s ease both;
+
+    @for $i from 1 through 50 {
+        &:nth-child(#{$i}) {
+            animation-delay: #{($i - 1) * 0.03}s;
+        }
+    }
+}
+
+// Utility: hidden state
+[hidden] {
+    display: none !important;
+}
+
+// ============================================================
+// APPENDED: Session 1.2 – New Block Types & Button Variants
+// ============================================================
+
+// ------------------------------------------------------------
+// Highlight Content block (Type E)
+// div.VCSortableInPreviewMode[type="content"]
+// ------------------------------------------------------------
+.scraped-item--highlight {
+    background-color: $color-highlight-bg;
+    border-color: $color-highlight-bdr;
+
+    &:hover {
+        border-color: darken(#f2d1aa, 10%);
+        box-shadow: 0 4px 16px rgba(242, 209, 170, 0.35);
+    }
+}
+
+.scraped-item__highlight-preview {
+    @include font-regular;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-text-body;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// ------------------------------------------------------------
+// Media label shared between photo and video
+// Ensures .scraped-item__video-label legacy class still works
+// while the new .scraped-item__media-label is now canonical
+// ------------------------------------------------------------
+.scraped-item__video-label {
+    // Alias – keep identical to __media-label so old rendered
+    // cards continue to display correctly without a re-render
+    @include font-regular;
+    font-size: 14px;
+    color: $color-text-muted;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// ------------------------------------------------------------
+// Action bar: btn-fetch & btn-reset variants
+// ------------------------------------------------------------
+.action-bar__btn--fetch {
+
+    // Uses same base style as other action-bar__btn entries.
+    // Override SVG path fill to inherit currentColor so disabled
+    // opacity applies correctly across all states.
+    svg path {
+        fill: currentColor;
+    }
+
+    &:not(:disabled) {
+        color: $color-text-body;
+    }
+
+    &:not(:disabled):hover {
+        background-color: rgba($color-accent, 0.08);
+        border-color: rgba($color-accent, 0.35);
+        color: $color-accent;
+    }
+}
+
+.action-bar__btn--reset {
+    svg path {
+        fill: currentColor;
+    }
+
+    &:not(:disabled):hover {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+}
+
+// ============================================================
+// APPENDED: Session 1.2 – Multi-Selection, Lasso, SortableJS
+// ============================================================
+
+// ------------------------------------------------------------
+// Lasso / Marquee selection overlay
+// Spawned programmatically by attachLassoHandlers()
+// ------------------------------------------------------------
+.selection-lasso {
+    position: absolute;
+    z-index: 999;
+    pointer-events: none;
+    border: 1.5px solid rgba($color-accent, 0.7);
+    background-color: rgba($color-accent, 0.08);
+    border-radius: 3px;
+}
+
+// The finder__content container must be position:relative so the
+// lasso can be absolutely positioned inside it
+.finder__content {
+    position: relative;
+}
+
+// ------------------------------------------------------------
+// Block selection ring (applied by syncSelectionClasses)
+// ------------------------------------------------------------
+.scraped-item--selected {
+    background-color: #eee;
+
+    border-color: $color-link;
+}
+
+// ------------------------------------------------------------
+// SortableJS drag states
+// ------------------------------------------------------------
+
+// Ghost placeholder shown at the drop target
+.scraped-item--drag-ghost {
+    opacity: 0.35;
+    background-color: rgba($color-accent, 0.05);
+}
+
+// The card being actively dragged
+.scraped-item--chosen {
+    cursor: grabbing;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+// Hide the <li> wrapper that SortableJS clones during multi-drag
+.sortable-fallback {
+    display: none !important;
+}
+
+// ------------------------------------------------------------
+// Sort button – disabled fade
+// Must be faded when fewer than 2 blocks are selected
+// ------------------------------------------------------------
+#btn-sort:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+// Sort button active direction badge
+#btn-sort:not(:disabled) {
+    position: relative;
+
+    span {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+    }
+}
+
+// ------------------------------------------------------------
+// Action log sidebar feed
+// ------------------------------------------------------------
+.log-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    font-size: 12px;
+
+    &__time {
+        color: $color-text-muted;
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+    }
+
+    &__action {
+        color: $color-text-body;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+// Force source code wrap and override Prism white-space defaults
+.source-modal__code, 
+pre[class*="language-"] code,
+pre.source-modal__pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    word-wrap: break-word !important;
+}

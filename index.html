@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>K14 News Detail Content Reorder</title>
+    <meta name="description" content="Tool chỉnh sửa thứ tự nội dung chi tiết bài viết Kenh14.vn" />
+
+    <link rel="stylesheet" href="css/main.css" />
+    <!-- PrismJS Default Light Theme & JS Engine -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script type="text/javascript" src="js/jquery-4.0.0.slim.min.js"></script>
+    <!-- SortableJS v1.15 with MultiDrag plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/plugins/MultiDrag/MultiDrag.min.js"></script>
+    <!-- Dexie.js v4 – IndexedDB wrapper -->
+    <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.10/dist/dexie.min.js"></script>
+  </head>
+
+  <body class="app">
+    <!-- ============================================================
+         LAYOUT: Sidebar + Main Window (full-height flex row)
+    ============================================================ -->
+    <div class="layout">
+      <!-- SIDEBAR -->
+      <aside class="sidebar" id="sidebar">
+        <!-- New Session Button -->
+        <button class="sidebar__new-session" id="btn-new-session" type="button">
+          <svg
+            class="sidebar__new-session-icon"
+            viewBox="0 0 18 18"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path d="M9 1V17M1 9H17" stroke="#333" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>New session</span>
+        </button>
+
+        <!-- Recent Session List -->
+        <div class="sidebar__recent" id="sidebar-recent">
+          <p class="sidebar__recent-label">Recent session</p>
+          <div class="sidebar__recent-divider"></div>
+          <ul class="sidebar__recent-list" id="recent-list">
+            <!-- Recent items are injected by app.js -->
+          </ul>
+        </div>
+      </aside>
+      <!-- /sidebar -->
+
+      <!-- MAIN WINDOW -->
+      <main class="main-window" id="main-window">
+        <!-- ======================================================
+             VIEW: Welcome Screen (shown before crawl)
+        ====================================================== -->
+        <div class="welcome-screen" id="view-welcome">
+          <div class="welcome-screen__inner">
+            <p class="welcome-screen__tagline">Tool chỉnh sửa thứ tự nội dung trong bài</p>
+
+            <!-- URL Input Bar -->
+            <div class="url-bar" id="url-bar">
+              <input
+                class="url-bar__input"
+                id="url-input"
+                type="url"
+                placeholder="Nhập link bài viết"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                class="url-bar__submit"
+                id="btn-submit-url"
+                type="button"
+                aria-label="Crawl article"
+              >
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M5 12H19M19 12L13 6M19 12L13 18"
+                    stroke="white"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- /welcome-screen -->
+
+        <!-- ======================================================
+             VIEW: Loading State
+        ====================================================== -->
+        <div class="loading-screen" id="view-loading" hidden>
+          <div class="loading-screen__spinner">
+            <svg class="spinner-ring" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+              <circle
+                class="spinner-ring__track"
+                cx="22"
+                cy="22"
+                r="18"
+                fill="none"
+                stroke-width="3"
+              />
+              <circle
+                class="spinner-ring__fill"
+                cx="22"
+                cy="22"
+                r="18"
+                fill="none"
+                stroke-width="3"
+                stroke-dasharray="113"
+                stroke-dashoffset="75"
+              />
+            </svg>
+          </div>
+          <p class="loading-screen__text">Đang tải nội dung bài viết...</p>
+        </div>
+        <!-- /loading-screen -->
+
+        <!-- ======================================================
+             VIEW: Error State
+        ====================================================== -->
+        <div class="error-screen" id="view-error" hidden>
+          <div class="error-screen__icon">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 7V12M12 16H12.01"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <p class="error-screen__title">Không thể tải bài viết</p>
+          <p class="error-screen__message" id="error-message"></p>
+          <button class="error-screen__retry" id="btn-retry" type="button">Thử lại</button>
+        </div>
+        <!-- /error-screen -->
+
+        <!-- ======================================================
+             VIEW: Crawled Content Screen (shown after crawl)
+        ====================================================== -->
+        <div class="finder" id="view-finder" hidden>
+          <!-- Sticky top action bar -->
+          <div class="action-bar" id="action-bar">
+            <div class="action-bar__inner">
+              <div class="action-bar__group action-bar__group--left">
+                <!-- Sort Button -->
+                <button
+                  class="action-bar__btn action-bar__btn--sort"
+                  id="btn-sort"
+                  type="button"
+                  disabled
+                >
+                  <svg viewBox="0 0 14 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M1 2H13M3 6H11M5 10H9"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <span>Sort</span>
+                </button>
+                <!-- Undo Button -->
+                <button
+                  class="action-bar__btn action-bar__btn--undo"
+                  id="btn-undo"
+                  type="button"
+                  disabled
+                >
+                  <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M1 5H7C9.20914 5 11 6.79086 11 9V11M1 5L4 2M1 5L4 8"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Undo</span>
+                </button>
+                <!-- Redo Button -->
+                <button
+                  class="action-bar__btn action-bar__btn--redo"
+                  id="btn-redo"
+                  type="button"
+                  disabled
+                >
+                  <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M11 5H5C2.79086 5 1 6.79086 1 9V11M11 5L8 2M11 5L8 8"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Redo</span>
+                </button>
+                <!-- Reset Button -->
+                <button class="action-bar__btn action-bar__btn--reset" id="btn-reset" type="button">
+                  <svg
+                    width="11"
+                    height="13"
+                    viewBox="0 0 11 13"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      clip-rule="evenodd"
+                      d="M10.9956 1.33334V2.66666L8.84979 2.66656C9.9772 3.65591 10.6682 5.10378 10.6669 6.68137C10.6648 9.12447 9.00304 11.2538 6.63367 11.8494C4.26429 12.4449 1.79317 11.3544 0.636168 9.20266C-0.520801 7.05094 -0.067801 4.38812 1.73564 2.74C1.99042 3.14539 2.34967 3.4747 2.77564 3.69334C2.32327 4.05881 1.95851 4.52097 1.70817 5.04587C1.45782 5.57078 1.32824 6.14511 1.32895 6.72666C1.36176 8.91234 3.14304 10.6669 5.32895 10.6667C7.3312 10.6997 9.03864 9.22306 9.29476 7.237C9.48614 5.75316 8.82179 4.33887 7.66239 3.51991L7.66229 6H6.32895V1.33334H10.9956ZM3.99564 0C4.73201 0 5.32895 0.596969 5.32895 1.33334C5.32895 2.06972 4.73201 2.66666 3.99564 2.66666C3.25926 2.66666 2.66229 2.06972 2.66229 1.33334C2.66229 0.596969 3.25926 0 3.99564 0Z"
+                      fill="#333333"
+                    />
+                  </svg>
+
+                  <span>Reset</span>
+                </button>
+              </div>
+
+              <div class="action-bar__group action-bar__group--right">
+                <!-- Fetch Button -->
+                <button class="action-bar__btn action-bar__btn--fetch" id="btn-fetch" type="button">
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M0.0556641 6.8418H1.7334L1.75684 6.83105L1.76172 6.8418H3.30078V8.50879H2.69629C2.96764 8.83236 3.28593 9.11625 3.64551 9.3457C4.31537 9.77311 5.09407 10.0003 5.88867 10L6.08887 9.99512C8.15019 9.89758 9.81985 8.30154 10.0322 6.27246L10.1191 5.44336L11.7773 5.61719L11.6904 6.44629C11.3832 9.38025 8.90346 11.666 5.88867 11.666C4.77632 11.6663 3.68676 11.3493 2.74902 10.751C2.37338 10.5113 2.03048 10.2283 1.72168 9.91309V11.1396H0.0556641V6.8418ZM6.30469 0.0146484C7.2711 0.0834654 8.20787 0.39155 9.02832 0.915039C9.40376 1.15459 9.74699 1.4369 10.0557 1.75195V0.526367H11.7217V4.82422H10.0439L10.0205 4.83496L10.0156 4.82422H8.47656V3.15723H9.08105C8.8097 2.83365 8.49141 2.54976 8.13184 2.32031C7.46197 1.8929 6.68328 1.66575 5.88867 1.66602C3.73568 1.66602 1.96434 3.29913 1.74512 5.39355L1.6582 6.22266L0 6.04883L0.0869141 5.21973C0.394092 2.28582 2.87331 0 5.88867 0L6.30469 0.0146484Z"
+                      fill="#333333"
+                    />
+                  </svg>
+
+                  <span>Fetch</span>
+                </button>
+                <!-- Source Button -->
+                <button
+                  class="action-bar__btn action-bar__btn--source"
+                  id="btn-source"
+                  type="button"
+                >
+                  <svg viewBox="0 0 16 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M5 3L1 7L5 11M11 3L15 7L11 11M9 1L7 13"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                  <span>Source</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- /action-bar -->
+
+          <!-- Finder content panel -->
+          <div class="finder__content" id="finder-content">
+            <!-- Article Title -->
+            <h1 class="finder__title" id="finder-title"></h1>
+            <div class="finder__divider"></div>
+
+            <!-- Sortable Block List (UI Mask rendered here) -->
+            <ul class="block-list" id="block-list">
+              <!-- Scraped item masks injected by app.js -->
+            </ul>
+          </div>
+          <!-- /finder__content -->
+        </div>
+        <!-- /finder -->
+
+        <!-- ======================================================
+             MODAL: Source Code Viewer
+        ====================================================== -->
+        <div class="source-modal" id="source-modal" hidden aria-modal="true" role="dialog">
+          <div class="source-modal__backdrop" id="source-modal-backdrop"></div>
+          <div class="source-modal__panel">
+            <div class="source-modal__header">
+              <h2 class="source-modal__title">Output HTML Source</h2>
+              <button
+                class="source-modal__close"
+                id="btn-close-source"
+                type="button"
+                aria-label="Đóng"
+              >
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M18 6L6 18M6 6L18 18"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div class="source-modal__body">
+              <pre class="source-modal__code" id="source-code-output"></pre>
+            </div>
+            <div class="source-modal__footer">
+              <button class="source-modal__copy-btn" id="btn-copy-source" type="button">
+                <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect
+                    x="6"
+                    y="6"
+                    width="10"
+                    height="10"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M4 12H3C2.44772 12 2 11.5523 2 11V3C2 2.44772 2.44772 2 3 2H11C11.5523 2 12 2.44772 12 3V4"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <span id="copy-btn-label">Sao chép</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- /source-modal -->
+      </main>
+      <!-- /main-window -->
+    </div>
+    <!-- /layout -->
+
+    <script type="text/javascript" src="js/app.js"></script>
+  </body>
+</html>

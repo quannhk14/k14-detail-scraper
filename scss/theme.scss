@@ -1,0 +1,57 @@
+// ------------------------------------------------------------
+// 1. DESIGN TOKENS
+// ------------------------------------------------------------
+$color-bg: #f1f1f1;
+$color-sidebar-bg: #ffffff;
+$color-white: #ffffff;
+$color-accent: #f36e22; // Kenh14 orange
+$color-text-primary: #111111;
+$color-text-body: #333333;
+$color-text-muted: #888888;
+$color-border: rgba(0, 0, 0, 0.15);
+$color-border-light: rgba(0, 0, 0, 0.10);
+$color-highlight-bg: #fffbf2;
+$color-highlight-bdr: #f2d1aa;
+$color-link: #0b5394;
+$color-error: #d93025;
+$color-success: #1e8e3e;
+
+$sidebar-width: 380px;
+$finder-width: 700px;
+$action-bar-height: 60px;
+
+$radius-card: 10px;
+$radius-pill: 100px;
+
+$shadow-new-session: 0px 5px 0px rgba(0, 0, 0, 0.05);
+$shadow-action-bar: 0px 3px 5px 0px rgba(0, 0, 0, 0.05);
+
+$font-body: 'IBM Plex Sans',
+system-ui,
+sans-serif;
+$font-mono: 'JetBrains Mono',
+'Fira Code',
+monospace;
+$font-var-wdth: 'wdth'100;
+
+$transition-fast: 0.15s ease;
+$transition-normal: 0.25s ease;
+
+// ------------------------------------------------------------
+// 2. TYPOGRAPHY UTILITIES
+// ------------------------------------------------------------
+@mixin text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@mixin font-semibold {
+    font-weight: 600;
+    font-variation-settings: $font-var-wdth;
+}
+
+@mixin font-regular {
+    font-weight: 400;
+    font-variation-settings: $font-var-wdth;
+}
